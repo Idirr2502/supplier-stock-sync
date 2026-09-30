@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.xlsx binary
+*.xls binary
+# Test data keeps its exact bytes (CRLF, BOM, NUL): that is what is being tested.
+tests/fixtures/** -text
+tests/golden/** -text

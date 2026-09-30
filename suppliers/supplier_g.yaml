@@ -1,0 +1,12 @@
+id: supplier_g
+name: Supplier G
+format: csv
+columns:
+  ean: 0
+  stock: 3
+source:
+  type: http
+  url: "${SUPPLIER_G_URL}"
+match:
+  email_from: ["*@supplier-g.example"]
+  filename_patterns: ["stock_g_*", "supplier_g_*"]

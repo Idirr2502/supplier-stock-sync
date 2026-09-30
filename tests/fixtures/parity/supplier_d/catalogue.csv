@@ -1,0 +1,11 @@
+sku,name,category,ean,price_net,unit,weight_kg,stock,brand
+D-0001,Bracket nylon 50mm,workshop,2028946903580,57.78,27,86,19,Brand 09
+D-0002,Hook steel 50mm,fixings,2024338829933,68.37,13,57,52,Brand 08
+D-0003,Rail steel 35mm,workshop,2020450706725,61.25,73,18,44,Brand 09
+D-0004,Clamp zinc 80mm,fittings,2017859150860,36.5,89,41,22,Brand 02
+D-0005,Castor zinc 35mm,fittings,2077621238820,81.63,64,33,27,Brand 03
+D-0006,Shelf pin aluminium 50mm,fittings,2067449887584,16.3,60,41,7,Brand 08
+D-0007,Rail oak 80mm,fittings,2076249628280,87.25,88,4,22,Brand 03
+D-0008,Shelf pin oak 80mm,fixings,2058584214441,43.22,21,95,16,Brand 03
+D-0009,Castor aluminium 50mm,fixings,2049273065680,25.76,19,96,>10,Brand 02
+D-0010,Clamp beech 35mm,fittings,2022063252729,22.79,15,65,50+,Brand 06

@@ -1,0 +1,18 @@
+# Out-of-stock items are marked with a word instead of a number.
+id: supplier_i
+name: Supplier I
+format: csv
+columns:
+  ean: 2
+  stock: 3
+rules:
+  stock_parse:
+    text_values:
+      brak: 0
+      none: 0
+source:
+  type: http
+  url: "${SUPPLIER_I_URL}"
+match:
+  email_from: ["*@supplier-i.example"]
+  filename_patterns: ["stock_i_*", "supplier_i_*"]

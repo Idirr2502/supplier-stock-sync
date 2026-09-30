@@ -1,0 +1,88 @@
+[project]
+name = "supplier-stock-sync"
+version = "0.1.0"
+description = "Config-driven sync of supplier stock catalogues into a BaseLinker inventory."
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
+authors = [{ name = "Jakub Kojło" }]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "jinja2>=3.1.6",
+    "openpyxl>=3.1.5",
+    "pydantic>=2.13.5",
+    "pyyaml>=6.0.3",
+    "structlog>=26.1.0",
+    "xlrd>=2.0.2",
+]
+
+[project.scripts]
+stocksync = "stocksync.cli:main"
+
+[dependency-groups]
+demo = [
+    "pyftpdlib>=2.2.0",
+    "xlwt>=1.3.0",
+]
+dev = [
+    "detect-secrets>=1.5",
+    "mypy>=1.13",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.8",
+    "types-openpyxl>=3.1.5.20260827",
+    "types-pyyaml>=6.0.12.20260906",
+    "types-xlrd>=2.0.0.20260518",
+]
+mock = [
+    "fastapi>=0.141.1",
+    "python-multipart>=0.0.32",
+    "uvicorn>=0.54.0",
+]
+
+[tool.uv]
+# Local development gets everything; the Docker image picks groups explicitly.
+default-groups = ["dev", "mock", "demo"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stocksync"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["legacy_oracle"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["stocksync", "mock_api", "tests", "catalogue_writers"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "mock_api"]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    # FastAPI's TestClient still builds on httpx; harmless for these tests.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
+
+[tool.coverage.run]
+source = ["src/stocksync", "mock_api"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if __name__ == .__main__.:"]

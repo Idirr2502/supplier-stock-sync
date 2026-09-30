@@ -1,0 +1,13 @@
+# Legacy XLS workbook. Columns are addressed by header name.
+id: supplier_j
+name: Supplier J
+format: xls
+columns:
+  ean: ean
+  stock: stock
+source:
+  type: http
+  url: "${SUPPLIER_J_URL}"
+match:
+  email_from: ["*@supplier-j.example"]
+  filename_patterns: ["stock_j_*", "supplier_j_*"]

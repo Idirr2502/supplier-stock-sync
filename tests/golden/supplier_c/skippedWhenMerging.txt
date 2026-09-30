@@ -1,0 +1,4 @@
+supplier_c: ['Missing value: Stock']
+['C-0009', 'Castor steel 50mm', 'fittings', '84.56', '4', '2098611021802.0', 'nan', '26', 'Brand 05']
+supplier_c: ['Missing value: EAN']
+['C-0010', 'Hook nylon 20mm', 'fixings', '32.99', '57', 'nan', '7.0', '96', 'Brand 09']

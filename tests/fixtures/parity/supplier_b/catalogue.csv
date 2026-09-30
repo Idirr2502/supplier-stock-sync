@@ -1,0 +1,12 @@
+ean;sku;name;category;price_net;unit;weight_kg;brand;vat;warehouse;colour;pack_qty;min_order;lead_time_days;country;width_mm;height_mm;depth_mm;barcode_type;status;updated;note;series;stock;line;group
+2013071272113;B-0001;Castor brass 50mm;workshop;76.95;14;44;Brand 05;27;92;21;68;52;33;2;44;48;40;76;36;20;27;43;48;55;25
+2083217435597;B-0002;Rail steel 35mm;storage;87.77;58;81;Brand 05;31;92;57;50;62;49;14;53;57;0;38;7;31;97;58;30;18;78
+2070016014214;B-0003;Rail oak 50mm;fixings;61.56;74;49;Brand 04;57;11;79;61;41;38;84;29;48;23;98;62;2;76;28;23;25;16
+2008603023783;B-0004;Clamp aluminium 20mm;fixings;30.43;87;16;Brand 06;72;38;48;5;92;64;51;27;75;56;82;11;1;77;59;33;17;41
+2097788739374;B-0005;Bracket nylon 80mm;fittings;56.35;11;61;Brand 02;54;60;40;47;4;20;27;20;99;99;20;49;47;66;80;36;26;78
+2026225210497;B-0006;Rail beech 50mm;workshop;38.02;20;87;Brand 06;95;44;68;93;67;85;24;30;73;68;31;20;39;30;39;21;20;14
+2024745996037;B-0007;Handle zinc 50mm;workshop;20.11;21;97;Brand 01;3;68;38;38;46;54;89;67;12;47;62;48;9;80;81;44;1;31
+2006169955432;B-0008;Latch zinc 35mm;fixings;46.87;59;12;Brand 08;16;46;8;34;4;93;45;91;79;60;69;91;32;76;44;27;24;70
+2064043096558;B-0009;Hook beech 80mm;workshop;77.3;47;4;Brand 04;88;19;27;44;36;95;99;45;63;9;5;75;80;65;10;12,0;56;26
+2016079344714;B-0010;Hook steel 35mm;workshop;74.31;41;48;Brand 09;53;9;93;82;6;6;2;38;91;42;86;45;52;35;44;3,5;42;77
+2004724287783;B-0011;Rail zinc 50mm;fixings;13.86

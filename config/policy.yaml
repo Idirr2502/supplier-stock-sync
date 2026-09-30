@@ -1,0 +1,56 @@
+# Run policy: safety thresholds and timing. Changing a value here needs no code change.
+
+api:
+  # How long a run waits for the BaseLinker API to come back (e.g. a nightly maintenance
+  # window) before it stops and sends an "aborted: API unavailable" report.
+  # Waiting is safe: stock updates set absolute values, so a repeated batch changes nothing.
+  outage_max_wait_minutes: 120
+
+ingest:
+  # A file dropped into inbox/ is read only after it has stopped changing for this long,
+  # so a catalogue that is still being copied is never read half-written.
+  inbox_settle_seconds: 10
+
+freshness:
+  # A catalogue not confirmed by its source for this long is stale: that supplier's
+  # products are left unchanged (never zeroed) and the report asks for a new file.
+  # A supplier YAML can override it with `max_age_days`.
+  max_age_days: 3
+
+guards:
+  # Per supplier: a file failing these is not used; its products stay as they are.
+  max_catalogue_shrink: 0.30   # 30% fewer EANs than the last applied catalogue
+  max_skipped_rows: 0.20       # 20% of rows rejected (wrong columns? broken export?)
+  # Whole run: exceeding these sends nothing at all.
+  max_zeroed_products: 0.10    # would zero 10% of the synced products
+  max_unmatched_eans: 0.25     # 25% of catalogue EANs unknown to BaseLinker
+
+service:
+  # `stocksync serve`: full run (fetch every source, then sync) at these local times.
+  # Tip: start after the nightly BaseLinker maintenance window.
+  run_at: ["01:00"]
+  # Mailbox and inbox are checked this often; a new catalogue triggers a run at once.
+  poll_minutes: 5
+
+retention:
+  # Old run artefacts are deleted at the end of every run, so data does not pile up.
+  # A week is enough for someone to react to a problem.
+  reports_days: 7    # reports/: changes.csv + summary.json of each run
+  rejected_days: 7   # rejected/: files no supplier was recognised for
+  archive_days: 7    # archive/: past catalogues (the newest per supplier is always kept)
+  logs_days: 7       # logs/: one JSON log file per day
+
+report:
+  # A short e-mail after every run: what was done and one line per group of matters;
+  # every matter is in the attached sprawy.xlsx. SMTP settings are in .env.
+  email_on: always           # always | attention (only when there is something to resolve)
+  email_dry_runs: false
+  sections:                  # matters to list; aborts, broken sources, unrecognised files
+                             # and products rejected by BaseLinker are always reported
+    held_suppliers: true     # no current stock data from a supplier
+    disappeared: true        # products gone from every catalogue (zeroed, verify)
+    repeated_in_file: true   # same EAN twice in one file (lowest used)
+    shared_eans: true        # same EAN at several suppliers (summed); off if that is normal
+    merged_products: true    # several EANs -> one product (highest used)
+    unmatched: false         # catalogue EANs the shop does not sell (usually expected)
+    skipped_rows: false      # rejected catalogue rows (mostly empty cells)

@@ -1,0 +1,14 @@
+# Very wide export from an older Windows system: EAN in column 21, stock in column 18 (1-based).
+id: supplier_h
+name: Supplier H
+format: csv
+encoding: cp1250
+columns:
+  ean: 20
+  stock: 17
+source:
+  type: http
+  url: "${SUPPLIER_H_URL}"
+match:
+  email_from: ["*@supplier-h.example"]
+  filename_patterns: ["stock_h_*", "supplier_h_*"]

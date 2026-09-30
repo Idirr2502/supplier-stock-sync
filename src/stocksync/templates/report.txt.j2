@@ -1,0 +1,22 @@
+{{ r.icon }} {{ r.headline }}
+{{ r.when }}
+{% for g in r.groups %}
+{% if g.critical %}
+
+{{ g.title | upper }}
+{% for m in g.matters %}
+ - {{ m.detail }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% set others = r.groups | rejectattr("critical") | list %}
+{% if others %}
+
+{% for g in others %}
+ - {{ g.title }}: {{ g.matters | length }}{% if g.action %}. {{ g.action }}{% endif %}
+
+{% endfor %}
+{% endif %}
+
+--
+supplier-stock-sync{% if r.problem_count %}. Pełna lista spraw: załącznik sprawy.xlsx{% endif %}.

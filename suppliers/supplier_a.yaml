@@ -1,0 +1,14 @@
+# Plain comma CSV without a header row, fetched over HTTPS.
+id: supplier_a
+name: Supplier A
+format: csv
+header_rows: 0
+columns:
+  ean: 3
+  stock: 1
+source:
+  type: http
+  url: "${SUPPLIER_A_URL}"
+match:
+  email_from: ["*@supplier-a.example"]
+  filename_patterns: ["stock_a_*", "supplier_a_*"]

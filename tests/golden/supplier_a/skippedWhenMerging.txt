@@ -1,0 +1,4 @@
+supplier_a: ['Missing value: Stock']
+['A-0009', '', 'Latch zinc 35mm', '2058921234309', 'fittings', '59.17']
+supplier_a: ['Missing value: EAN']
+['A-0010', '5', 'Bracket aluminium 20mm', '', 'fixings', '50.95']

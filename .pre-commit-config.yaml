@@ -1,0 +1,31 @@
+# pre-commit only sees tracked/staged files, so git-ignored local material never reaches
+# the linters. The first hook is a safety net for `git add -f` mistakes.
+repos:
+  - repo: local
+    hooks:
+      - id: forbid-local-only-paths
+        name: forbid local-only paths (legacy_oracle/, PLAN.md)
+        language: fail
+        entry: "Local-only file staged for commit; unstage it with: git reset <path>"
+        files: (^|/)(legacy_oracle/|PLAN\.md$)
+      - id: ruff
+        name: ruff check
+        language: system
+        entry: uv run ruff check --force-exclude
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        language: system
+        entry: uv run ruff format --check --force-exclude
+        types: [python]
+      - id: mypy
+        name: mypy
+        language: system
+        entry: uv run mypy
+        pass_filenames: false
+        types: [python]
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]

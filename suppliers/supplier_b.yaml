@@ -1,0 +1,13 @@
+# Semicolon CSV with a wide layout; stock uses a decimal comma ("12,0").
+id: supplier_b
+name: Supplier B
+format: csv
+columns:
+  ean: 0
+  stock: 23
+source:
+  type: http
+  url: "${SUPPLIER_B_URL}"
+match:
+  email_from: ["*@supplier-b.example"]
+  filename_patterns: ["stock_b_*", "supplier_b_*"]

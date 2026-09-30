@@ -1,0 +1,16 @@
+# One cell may list several EANs of the same item; each gets the row's stock.
+id: supplier_e
+name: Supplier E
+format: csv
+columns:
+  ean: 8
+  stock: 3
+rules:
+  split_multi_ean: true
+  multi_ean_separator: ","
+source:
+  type: http
+  url: "${SUPPLIER_E_URL}"
+match:
+  email_from: ["*@supplier-e.example"]
+  filename_patterns: ["stock_e_*", "supplier_e_*"]

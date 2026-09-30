@@ -1,0 +1,14 @@
+# Comma CSV without a header, downloaded from FTP (credentials in .env).
+id: supplier_f
+name: Supplier F
+format: csv
+header_rows: 0
+columns:
+  ean: 0
+  stock: 2
+source:
+  type: ftp
+  url: "ftp://${SUPPLIER_F_FTP_HOST}/catalogue.csv"
+match:
+  email_from: ["*@supplier-f.example"]
+  filename_patterns: ["stock_f_*", "supplier_f_*"]

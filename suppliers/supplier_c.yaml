@@ -1,0 +1,13 @@
+# XLSX workbook, first worksheet; EANs are stored as numbers.
+id: supplier_c
+name: Supplier C
+format: xlsx
+columns:
+  ean: 5
+  stock: 6
+source:
+  type: http
+  url: "${SUPPLIER_C_URL}"
+match:
+  email_from: ["*@supplier-c.example"]
+  filename_patterns: ["stock_c_*", "supplier_c_*"]

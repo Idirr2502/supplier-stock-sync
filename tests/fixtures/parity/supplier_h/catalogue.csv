@@ -1,0 +1,11 @@
+sku,name,category,price_net,unit,weight_kg,brand,vat,warehouse,colour,pack_qty,min_order,lead_time_days,country,width_mm,height_mm,depth_mm,stock,barcode_type,status,ean,updated
+H-0001,Bracket nylon 80mm,storage,42.58,67,35,Brand 02,42,75,0,68,81,68,43,60,19,9,54,61,64,2072917994626,59
+H-0002,Handle oak 80mm,workshop,52.0,77,6,Brand 03,49,99,94,38,91,38,51,33,80,27,52,98,8,2024349965248,46
+H-0003,Handle steel 20mm,storage,42.27,31,23,Brand 01,70,25,94,10,24,44,52,26,54,93,52,62,45,2001779233024,62
+H-0004,Clamp brass 20mm,storage,59.11,16,57,Brand 03,91,57,36,77,84,1,89,83,53,64,54,6,99,2095042788052,59
+H-0005,Shelf pin zinc 35mm,fittings,54.22,91,8,Brand 02,70,25,48,99,96,32,85,63,78,7,56,68,26,2003861519849,62
+H-0006,Bracket nylon 35mm,fittings,47.42,57,17,Brand 06,58,26,72,47,56,12,11,18,24,37,13,27,79,2013923432269,73
+H-0007,Rail aluminium 80mm,storage,74.55,29,32,Brand 07,17,87,68,49,41,5,6,22,93,72,0,57,0,2020655527262,77
+H-0008,Hinge zinc 50mm,fixings,50.71,51,48,Brand 07,67,41,17,42,83,67,30,45,88,32,22,85,47,2053745770330,30
+H-0009,Hinge beech 20mm,fixings,1.46,31,53,Brand 09,0,65,62,14,53,25,52,77,26,32,-2,96,95,2073965684941,82
+H-0010,Shelf pin nylon 50mm,workshop,63.85,92,18,Brand 04,89,82,34,76,64,14,65,97,14,92,5,71,26,N/A,43

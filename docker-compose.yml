@@ -1,0 +1,154 @@
+# Offline demo. No real BaseLinker account, supplier or mailbox is involved.
+#
+#   docker compose up -d --wait mock-api mailpit supplier-sites ftp greenmail
+#   docker compose run --rm seed-intake     # a supplier e-mails a file, staff drop two files
+#   docker compose run --rm stocksync                          # dry run: collect + plan, nothing sent
+#   docker compose run --rm stocksync stocksync run --apply    # send the changes
+#   docker compose --profile service up -d stocksync-service   # or: long-running service
+
+x-baselinker: &baselinker
+  BASELINKER_API_URL: http://mock-api:8000/connector.php
+  BASELINKER_API_TOKEN: ${BASELINKER_API_TOKEN:-demo-token}
+  BASELINKER_INVENTORY_ID: ${BASELINKER_INVENTORY_ID:-1}
+  BASELINKER_WAREHOUSE_ID: ${BASELINKER_WAREHOUSE_ID:-bl_1}
+
+x-report-mail: &report-mail  # reports go to Mailpit: http://localhost:8025
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  SMTP_SECURITY: none
+  REPORT_FROM: reports@example.invalid
+  REPORT_TO: owner@example.invalid
+
+x-sources: &sources
+  STOCKSYNC_DATA_DIR: /sync
+  SUPPLIER_A_URL: http://supplier-sites:8080/supplier_a/catalogue.csv
+  SUPPLIER_B_URL: http://supplier-sites:8080/supplier_b/catalogue.csv
+  SUPPLIER_C_URL: http://supplier-sites:8080/supplier_c/catalogue.xlsx
+  SUPPLIER_D_URL: http://supplier-sites:8080/supplier_d/catalogue.csv
+  SUPPLIER_E_URL: http://supplier-sites:8080/supplier_e/catalogue.csv
+  SUPPLIER_G_URL: http://supplier-sites:8080/supplier_g/catalogue.csv
+  SUPPLIER_H_URL: http://supplier-sites:8080/supplier_h/catalogue.csv
+  SUPPLIER_I_URL: http://supplier-sites:8080/supplier_i/catalogue.csv
+  SUPPLIER_J_URL: http://supplier-sites:8080/supplier_j/catalogue.xls
+  SUPPLIER_F_FTP_HOST: ftp:2121
+  SUPPLIER_F_FTP_USER: demo
+  SUPPLIER_F_FTP_PASSWORD: demo-ftp  # pragma: allowlist secret
+  IMAP_HOST: greenmail
+  IMAP_PORT: "3143"
+  IMAP_SSL: "false"
+  IMAP_USER: stock@demo.example
+  IMAP_PASSWORD: demo  # pragma: allowlist secret
+
+x-healthcheck: &healthcheck
+  interval: 30s
+  start_period: 30s
+  start_interval: 1s
+
+x-logging: &logging  # container logs are capped too (the app keeps its own daily files)
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+x-after-generate: &after-generate
+  generate: { condition: service_completed_successfully }
+
+services:
+  generate:
+    build: .
+    image: supplier-stock-sync:demo
+    command: ["python", "tools/generate_catalogs.py", "--out", "/data", "--keep-existing"]
+    volumes: [demo-data:/data]
+
+  mock-api:  # BaseLinker API mock
+    image: supplier-stock-sync:demo
+    command: ["uvicorn", "--factory", "mock_api.app:app_from_env", "--host", "0.0.0.0", "--port", "8000"]
+    logging: *logging
+    environment:
+      MOCK_SEED: /data/mock_seed.csv
+      MOCK_BL_TOKEN: ${BASELINKER_API_TOKEN:-demo-token}
+      MOCK_INVENTORY_ID: ${BASELINKER_INVENTORY_ID:-1}
+      MOCK_WAREHOUSE_ID: ${BASELINKER_WAREHOUSE_ID:-bl_1}
+    volumes: [demo-data:/data:ro]
+    ports: ["8000:8000"]
+    depends_on: *after-generate
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/_mock/health')"]
+
+  supplier-sites:  # suppliers' download links (answers If-Modified-Since with 304)
+    image: supplier-stock-sync:demo
+    command: ["python", "-m", "http.server", "8080", "--directory", "/data/catalogues"]
+    volumes: [demo-data:/data:ro]
+    depends_on: *after-generate
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/')"]
+
+  ftp:  # supplier_f's FTP account
+    image: supplier-stock-sync:demo
+    command: ["python", "-m", "pyftpdlib", "--port", "2121", "--directory", "/data/catalogues/supplier_f",
+              "--username", "demo", "--password", "demo-ftp"]  # pragma: allowlist secret
+    volumes: [demo-data:/data:ro]
+    depends_on: *after-generate
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 2121), 2)"]
+
+  greenmail:  # shared supplier mailbox (SMTP 3025 in, IMAP 3143 out), any login accepted
+    image: greenmail/standalone:2.1.3
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap
+        -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.auth.disabled
+
+  mailpit:  # catches the run report e-mail, web UI on http://localhost:8025
+    image: axllent/mailpit:v1.27
+    ports: ["8025:8025", "1025:1025"]
+
+  seed-intake:  # demo only: a supplier e-mails a file, staff drop files into the inbox
+    image: supplier-stock-sync:demo
+    command: ["python", "tools/demo_seed_intake.py", "--data", "/data", "--inbox", "/sync/inbox",
+              "--smtp-host", "greenmail", "--smtp-port", "3025", "--to", "stock@demo.example"]
+    volumes: [demo-data:/data:ro, sync-data:/sync]
+    depends_on:
+      <<: *after-generate
+      greenmail: { condition: service_started }
+
+  simulate-day2:  # demo only: a broken export from supplier_b, 3 products gone at supplier_e
+    image: supplier-stock-sync:demo
+    command: ["python", "tools/demo_day2.py", "--data", "/data", "--inbox", "/sync/inbox"]
+    volumes: [demo-data:/data:ro, sync-data:/sync]
+    depends_on: *after-generate
+
+  stocksync:
+    image: supplier-stock-sync:demo
+    command: ["stocksync", "run"]
+    logging: *logging
+    environment:
+      <<: [*baselinker, *sources, *report-mail]
+    volumes: [sync-data:/sync]
+    depends_on:
+      mock-api: { condition: service_healthy }
+      mailpit: { condition: service_started }
+      supplier-sites: { condition: service_healthy }
+      ftp: { condition: service_healthy }
+      greenmail: { condition: service_started }
+
+  stocksync-service:  # `stocksync serve --apply`: nightly run + reacts to mailbox/inbox files
+    image: supplier-stock-sync:demo
+    profiles: [service]
+    command: ["stocksync", "serve", "--apply"]
+    logging: *logging
+    environment:
+      <<: [*baselinker, *sources, *report-mail]
+      TZ: Europe/Warsaw
+    volumes: [sync-data:/sync]
+    depends_on:
+      mock-api: { condition: service_healthy }
+      mailpit: { condition: service_started }
+      supplier-sites: { condition: service_healthy }
+      ftp: { condition: service_healthy }
+      greenmail: { condition: service_started }
+
+volumes:
+  demo-data:
+  sync-data:

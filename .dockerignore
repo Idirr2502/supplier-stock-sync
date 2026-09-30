@@ -1,0 +1,14 @@
+# Local-only material never enters an image
+legacy_oracle/
+PLAN.md
+.env
+.env.*
+
+.git/
+.venv/
+**/__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+demo_data/
+reports/

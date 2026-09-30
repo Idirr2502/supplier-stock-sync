@@ -1,0 +1,2 @@
+supplier_b: ['Data error: Index out of range']
+['2004724287783', 'B-0011', 'Rail zinc 50mm', 'fixings', '13.86']

@@ -1,0 +1,13 @@
+# Comma CSV; large quantities are given as lower bounds (">10", "50+").
+id: supplier_d
+name: Supplier D
+format: csv
+columns:
+  ean: 3
+  stock: 7
+source:
+  type: http
+  url: "${SUPPLIER_D_URL}"
+match:
+  email_from: ["*@supplier-d.example"]
+  filename_patterns: ["stock_d_*", "supplier_d_*"]
