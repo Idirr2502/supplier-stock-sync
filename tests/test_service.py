@@ -6,23 +6,50 @@ import datetime as dt
 import io
 import json
 import threading
+import time
+from collections.abc import Iterator
+
+import pytest
 
 from stocksync import logs
 from stocksync.policy import ServicePolicy
 from stocksync.service import ServiceActions, next_run_time, serve
 
-TZ = dt.datetime.now().astimezone().tzinfo
 FAKE_PASSWORD = "hunter2hunter2"  # pragma: allowlist secret
 
 
 def at(hour: int, minute: int = 0, day: int = 30) -> dt.datetime:
-    return dt.datetime(2026, 9, day, hour, minute, tzinfo=TZ)
+    return dt.datetime(2026, 9, day, hour, minute).astimezone()
 
 
 def test_next_run_time_today_or_tomorrow() -> None:
     assert next_run_time(at(0, 30), ["01:00"]) == at(1)
     assert next_run_time(at(1, 0), ["01:00"]) == at(1) + dt.timedelta(days=1)
     assert next_run_time(at(13), ["01:00", "14:30"]) == at(14, 30)
+
+
+@pytest.fixture
+def warsaw(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Local time pinned to a zone with daylight saving time."""
+    monkeypatch.setenv("TZ", "Europe/Warsaw")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+@pytest.mark.usefixtures("warsaw")
+def test_next_run_time_across_the_autumn_clock_change() -> None:
+    before = dt.datetime(2026, 10, 24, 23, 0).astimezone()
+    first = next_run_time(before, ["01:00"])
+    second = next_run_time(first, ["01:00"])
+    assert first.isoformat() == "2026-10-25T01:00:00+02:00"
+    assert second.isoformat() == "2026-10-26T01:00:00+01:00"
+
+
+@pytest.mark.usefixtures("warsaw")
+def test_service_times_follow_the_offset_of_their_own_date() -> None:
+    assert at(1).utcoffset() == dt.timedelta(hours=2)
 
 
 class FakeClock:
