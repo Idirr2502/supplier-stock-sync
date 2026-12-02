@@ -15,7 +15,7 @@ from stocksync.baselinker import BaseLinkerClient
 from stocksync.ratelimit import SlidingWindowLimiter
 from stocksync.settings import BaseLinkerSettings, Paths, SettingsError, imap_from_env
 
-TOKEN = "cli-test-token"
+TOKEN = "cli-test-token"  # pragma: allowlist secret
 EANS = [f"20000000002{n:02d}" for n in range(6)]
 
 

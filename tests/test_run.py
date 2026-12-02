@@ -24,7 +24,7 @@ from stocksync.settings import BaseLinkerSettings
 from stocksync.sources.base import Delivery
 from stocksync.state import LastAppliedStore
 
-TOKEN = "run-test-token"
+TOKEN = "run-test-token"  # pragma: allowlist secret
 NOW = dt.datetime(2026, 9, 30, 1, 0, tzinfo=dt.UTC)
 SETTINGS = BaseLinkerSettings("http://testserver/connector.php", TOKEN, 7, "bl_1")
 EANS = [f"20000000001{n:02d}" for n in range(10)]
