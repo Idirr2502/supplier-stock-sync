@@ -101,9 +101,10 @@ Details: [architecture](docs/architecture.md) · [running & safety rules](docs/r
 This project replaces an older nightly PowerShell + Python job. The original scripts
 were run on the same synthetic catalogues as the new engine. Their output is kept as
 golden files, and the tests require the new output to match it exactly, apart from
-**declared, tested differences**: 12 legacy defects fixed (e.g. an XLSX header dropped
-twice, a whole run crashing on `12,0`, a supplier downloaded but never processed).
-See [legacy rules](docs/legacy-rules.md) and the [parity report](docs/parity-report.md).
+**declared, tested differences**. [Legacy rules](docs/legacy-rules.md) documents 12 legacy
+defects (L1-L12) fixed in the new engine; the golden parity tests cover the deltas
+listed in the [parity report](docs/parity-report.md) (e.g. an XLSX header dropped twice,
+a whole run crashing on `12,0`, a supplier downloaded but never processed).
 
 ## Quality
 
@@ -117,9 +118,9 @@ See [legacy rules](docs/legacy-rules.md) and the [parity report](docs/parity-rep
 uv sync && uv run pytest --cov        # local development
 ```
 
-### Testing, and why coverage is 93% rather than 100%
+### Testing, and why coverage is 94% rather than 100%
 
-205 tests cover **93%** of the code (branch coverage).
+216 tests cover **94%** of the code (branch coverage).
 
 What the tests cover:
 
@@ -131,11 +132,15 @@ What the tests cover:
 | Intake | a real local FTP server, a fake IMAP mailbox, HTTP `304`, recognition and ambiguity |
 | The CLI and the Docker demo | end to end, with exit codes; the demo also runs in CI |
 
-The tests are also **checked against deliberate bugs**: the aggregation was broken on
-purpose (last row wins instead of the lowest; last supplier wins instead of the sum), and
-the tests caught it. Where they did not at first, they were tightened.
+The tests were also **checked against two deliberate bugs**, applied one at a time and
+then reverted: (1) in `pipeline.aggregate`, an EAN repeated within one supplier file took
+the last row instead of the lowest quantity, and 3 tests failed (e.g.
+`test_repeated_ean_in_one_file_uses_the_lowest_value_and_lists_rows`); (2) in
+`AggregatedStock.total`, an EAN stocked by several suppliers took the last supplier
+instead of the sum, and 11 tests failed (e.g. `test_same_ean_from_two_suppliers_is_summed`).
+This was a manual spot check of those two rules, not a systematic mutation-testing run.
 
-**What is deliberately not covered (the remaining 7%), and why:**
+**What is deliberately not covered (the remaining 6%), and why:**
 - signal handling of `stocksync serve` (SIGTERM/SIGINT wiring): the service loop itself
   is tested with a fake clock, and the wiring is three lines of standard library;
 - SMTP failure branches and TLS/SSL connection variants, which need a real mail server;
@@ -195,7 +200,8 @@ ale:
   pilnować logów.
 - Nowego dostawcę dodaje się w kilka minut.
 - Nowy system zweryfikowano automatycznie na tych samych danych co stary: każda różnica
-  jest opisana, a naprawiono 12 błędów starego rozwiązania.
+  jest opisana, a w dokumentacji opisano 12 naprawionych błędów starego rozwiązania
+  (testy zgodności ze starym wynikiem obejmują różnice z raportu zgodności).
 - Rozwiązanie nie korzysta z AI ani płatnych usług: zero kosztów utrzymania.
 
 Wszystkie dane w repozytorium są syntetyczne; demo działa lokalnie w Dockerze (sekcja

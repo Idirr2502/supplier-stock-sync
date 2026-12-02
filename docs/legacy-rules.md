@@ -66,5 +66,6 @@ Column indices are 0-based. They are reproduced one-to-one in `suppliers/*.yaml`
 | L11 | several files in a supplier folder read in directory-listing order | "last wins" depended on the file system |
 | L12 | EAN cell passed on without validation (`N/A`, text) | noise in the unmatched list |
 
-`docs/parity-report.md` shows each defect reproduced by the original code on
-synthetic data, and the exact difference in the new engine's output.
+`docs/parity-report.md` lists the defects that show up in the golden parity data
+(L1, L2, L3, L9, L12) with the exact difference in the new engine's output; the
+other defects are not part of the golden parity data.
