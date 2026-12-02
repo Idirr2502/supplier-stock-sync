@@ -52,8 +52,10 @@ unknown file, with the reason next to it (`<file>.json`).
 - `archive/<supplier>/<time>_<name>` plus a `.json` with origin, checksum and times.
   Past files are deleted after `retention.archive_days` (default 7); the newest
   catalogue of each supplier is always kept.
-- A file identical to an archived one is not stored again; it confirms that file.
+- A file identical to the newest one from the same kind of source (link, FTP, mailbox,
+  inbox) is not stored again; it confirms that file. A return to an earlier file is a
+  new catalogue, so a fixed export replaces a broken one.
 - A run uses the **newest** catalogue of each supplier. Its age is the time it was last
   *confirmed* by its source, so a supplier whose stock did not change is not stale.
 - A link that keeps serving an old file cannot override a fresher file the supplier
-  sent by e-mail: an identical copy never becomes the newest.
+  sent by e-mail: the link's copy only confirms the link's own newest file.

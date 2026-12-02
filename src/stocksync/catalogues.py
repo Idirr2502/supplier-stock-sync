@@ -44,6 +44,11 @@ def _unique(path: Path) -> Path:
     return candidate
 
 
+def _source_kind(origin: str) -> str:
+    """`http:host` -> `http`."""
+    return origin.split(":", 1)[0]
+
+
 class CatalogueStore:
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -59,10 +64,11 @@ class CatalogueStore:
     ) -> tuple[StoredCatalogue, bool]:
         """Archive a recognised file; returns the stored catalogue and whether it is new."""
         digest = _sha256(delivery.path)
-        same = next((s for s in reversed(self.history(supplier_id)) if s.sha256 == digest), None)
-        if same is not None:
+        kind = _source_kind(delivery.origin)
+        same_kind = [s for s in self.history(supplier_id) if _source_kind(s.origin) == kind]
+        if same_kind and same_kind[-1].sha256 == digest:
             delivery.path.unlink()
-            return self._write_meta(same, confirmed_at=now), False
+            return self._write_meta(same_kind[-1], confirmed_at=now), False
         folder = self.archive / supplier_id
         folder.mkdir(parents=True, exist_ok=True)
         target = _unique(folder / f"{now.strftime(TIME_FORMAT)}_{delivery.original_name}")
