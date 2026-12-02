@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import ftplib
 import imaplib
 import socket
+import ssl
 import threading
 from collections.abc import Iterator
 from email.message import EmailMessage
@@ -17,6 +19,7 @@ from pyftpdlib.handlers import FTPHandler
 from pyftpdlib.servers import FTPServer
 
 from stocksync.envsubst import MissingVariableError, expand
+from stocksync.sources import ftp, imap
 from stocksync.sources.folder import FolderInbox
 from stocksync.sources.ftp import FtpSource
 from stocksync.sources.http import HttpSource, ValidatorCache
@@ -133,6 +136,27 @@ def test_ftp_unreachable_server_is_an_outcome_error(tmp_path: Path) -> None:
     outcome = source.fetch(tmp_path)
     assert outcome.error is not None and "ConnectionRefusedError" in outcome.error
     assert outcome.deliveries == []
+
+
+def test_ftps_verifies_the_server_certificate() -> None:
+    client = ftp._default_factory(True)
+    assert isinstance(client, ftplib.FTP_TLS)
+    assert client.context.verify_mode == ssl.CERT_REQUIRED
+    assert client.context.check_hostname
+
+
+def test_imaps_verifies_the_server_certificate(monkeypatch: pytest.MonkeyPatch) -> None:
+    opened: dict[str, Any] = {}
+
+    def fake_imap4_ssl(*args: Any, **kwargs: Any) -> object:
+        opened.update(kwargs)
+        return object()
+
+    monkeypatch.setattr(imaplib, "IMAP4_SSL", fake_imap4_ssl)
+    imap._default_factory(ImapSettings("mail.example", "u", "pw"))
+    context = opened["ssl_context"]
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert context.check_hostname
 
 
 def mail(sender: str, subject: str, attachments: dict[str, bytes]) -> bytes:

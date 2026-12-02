@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import email
 import imaplib
+import ssl
 from collections.abc import Callable
 from dataclasses import dataclass
 from email.message import EmailMessage
@@ -35,7 +36,8 @@ ImapFactory = Callable[[ImapSettings], imaplib.IMAP4]
 
 def _default_factory(settings: ImapSettings) -> imaplib.IMAP4:
     if settings.ssl:
-        return imaplib.IMAP4_SSL(settings.host, settings.port, timeout=60)
+        context = ssl.create_default_context()
+        return imaplib.IMAP4_SSL(settings.host, settings.port, ssl_context=context, timeout=60)
     return imaplib.IMAP4(settings.host, settings.port, timeout=60)
 
 

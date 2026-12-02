@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import ftplib
+import ssl
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -15,7 +16,9 @@ FtpFactory = Callable[[bool], ftplib.FTP]
 
 
 def _default_factory(tls: bool) -> ftplib.FTP:
-    return ftplib.FTP_TLS(timeout=60) if tls else ftplib.FTP(timeout=60)
+    if tls:
+        return ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60)
+    return ftplib.FTP(timeout=60)
 
 
 class FtpSource(Source):
