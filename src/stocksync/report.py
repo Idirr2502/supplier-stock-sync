@@ -139,6 +139,8 @@ class Report:
                 sheet.append(
                     [group.title, group.action, m.supplier, m.ean, m.sku, m.name, m.detail]
                 )
+                for cell in sheet[sheet.max_row]:
+                    cell.data_type = "s"
         for cell in sheet[1]:
             cell.font = Font(bold=True)
         widths = {"A": 34, "B": 50, "C": 18, "D": 16, "E": 14, "F": 36, "G": 70}

@@ -15,7 +15,16 @@ from stocksync.ingest import IngestReport, Rejected
 from stocksync.issues import ENGLISH, Issue
 from stocksync.mailer import SmtpSettings, build_message
 from stocksync.policy import ReportPolicy
-from stocksync.report import POLISH, Matter, build_report, plural, polish, render
+from stocksync.report import (
+    POLISH,
+    Matter,
+    ProblemGroup,
+    Report,
+    build_report,
+    plural,
+    polish,
+    render,
+)
 from stocksync.settings import SettingsError
 from tests.test_run import NOW, Setup
 
@@ -223,3 +232,17 @@ def test_send_uses_the_configured_server(monkeypatch: pytest.MonkeyPatch) -> Non
     mailer.send(settings, build_message(settings, "s", "t", "<p>h</p>"))
     assert sent["server"] == ("mail.example", 25)
     assert sent["to"] == "owner@example.invalid, ops@example.invalid"
+
+
+def test_spreadsheet_shows_formula_like_text_as_text(tmp_path: Path) -> None:
+    formula = '=HYPERLINK("https://files.example/x","open")'
+    matter = Matter("=1+1", supplier="=A1", ean="123", sku="=SKU", name=formula)
+    group = ProblemGroup("unmatched", "=title", "=action", [matter])
+    report = Report("s", "i", "ok", "h", "w", dry_run=False, groups=[group])
+    path = tmp_path / "sprawy.xlsx"
+    report.write_problems_xlsx(path)
+    sheet = openpyxl.load_workbook(path).active
+    assert sheet is not None
+    cells = sheet[2]
+    assert [c.data_type for c in cells] == ["s"] * 7
+    assert cells[5].value == formula
