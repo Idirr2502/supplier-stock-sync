@@ -11,7 +11,7 @@ from stocksync.ingest import build_sources, collect
 from stocksync.sources.base import Delivery, FetchOutcome, Source
 from stocksync.sources.folder import FolderInbox
 from stocksync.sources.ftp import FtpSource
-from stocksync.sources.http import HttpSource
+from stocksync.sources.http import HttpSource, ValidatorCache
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = load_supplier_configs(ROOT / "suppliers")
@@ -59,6 +59,39 @@ def test_collect_accepts_rejects_and_survives_a_broken_source(tmp_path: Path) ->
     assert report.source_errors == {"http:supplier_a": "files.example: ConnectError"}
     assert store.latest("supplier_d") is not None
     assert list(store.staging.iterdir()) == []
+
+
+def test_an_unexpected_source_failure_is_reported_and_the_rest_still_run(
+    tmp_path: Path,
+) -> None:
+    store = CatalogueStore(tmp_path)
+
+    def crash(staging: Path) -> FetchOutcome:
+        raise RuntimeError("https://files.example/x.csv?token=abc")
+
+    def mailbox(staging: Path) -> FetchOutcome:
+        known = Delivery(
+            file_in(staging, "m1.csv"), "stock.csv", "imap:x", email_from="a@supplier-d.example"
+        )
+        return FetchOutcome("imap:test", deliveries=[known])
+
+    report = collect(
+        [StaticSource("http:supplier_a", crash), StaticSource("imap:test", mailbox)],
+        CONFIGS,
+        store,
+        now=lambda: NOW,
+    )
+    assert report.source_errors == {"http:supplier_a": "RuntimeError"}
+    assert [s.supplier_id for s in report.accepted] == ["supplier_d"]
+
+
+def test_a_malformed_link_is_a_source_error(tmp_path: Path) -> None:
+    store = CatalogueStore(tmp_path)
+    cache = ValidatorCache(tmp_path / "validators.json")
+    link = HttpSource("supplier_a", "http://files.example:port80/x.csv?token=abc", "csv", cache)
+    report = collect([link], CONFIGS, store, now=lambda: NOW)
+    assert list(report.source_errors) == ["http:supplier_a"]
+    assert "token" not in report.source_errors["http:supplier_a"]
 
 
 def test_build_sources_follows_the_supplier_configs(tmp_path: Path) -> None:

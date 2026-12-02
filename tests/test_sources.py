@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import imaplib
+import socket
 import threading
 from collections.abc import Iterator
 from email.message import EmailMessage
@@ -116,6 +117,21 @@ def test_ftp_wrong_password_is_reported_without_it(tmp_path: Path, ftp_server: i
     source = FtpSource("supplier_f", f"ftp://127.0.0.1:{ftp_server}/stock.csv", env=env)
     outcome = source.fetch(tmp_path)
     assert outcome.error is not None and WRONG_PASSWORD not in outcome.error
+    assert outcome.deliveries == []
+
+
+def closed_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port: int = probe.getsockname()[1]
+    return port
+
+
+def test_ftp_unreachable_server_is_an_outcome_error(tmp_path: Path) -> None:
+    env = {"SUPPLIER_F_FTP_USER": "demo", "SUPPLIER_F_FTP_PASSWORD": FTP_PASSWORD}
+    source = FtpSource("supplier_f", f"ftp://127.0.0.1:{closed_port()}/stock.csv", env=env)
+    outcome = source.fetch(tmp_path)
+    assert outcome.error is not None and "ConnectionRefusedError" in outcome.error
     assert outcome.deliveries == []
 
 

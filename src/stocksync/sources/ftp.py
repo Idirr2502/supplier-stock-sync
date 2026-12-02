@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import ftplib
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -61,10 +62,9 @@ class FtpSource(Source):
             outcome.error = f"{host}: {type(exc).__name__}: {exc}".replace(password, "***")
             return outcome
         finally:
-            try:
+            with contextlib.suppress(AttributeError, *ftplib.all_errors):
                 ftp.quit()
-            except ftplib.all_errors:
-                ftp.close()
+            ftp.close()
         outcome.deliveries.append(
             Delivery(target, target.name, f"ftp:{host}", supplier_id=self.supplier_id)
         )

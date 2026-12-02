@@ -69,7 +69,11 @@ def collect(
     """Run every source once; a failing source is recorded and does not stop the rest."""
     report = IngestReport()
     for source in sources:
-        outcome = source.fetch(store.staging)
+        try:
+            outcome = source.fetch(store.staging)
+        except Exception as exc:
+            report.source_errors[source.name] = type(exc).__name__
+            continue
         if outcome.error:
             report.source_errors[outcome.source] = outcome.error
         report.notes.extend(f"{outcome.source}: {note}" for note in outcome.notes)
